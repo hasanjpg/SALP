@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Points Tracker</title>
+    <link rel="preconnect" href="https://unpkg.com">
+    <style>
+      html, body { margin:0; padding:0; }
+      body { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, 'Apple Color Emoji', 'Segoe UI Emoji'; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <!-- React + Babel CDNs -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+
+    <script type="text/babel">
+      const STORAGE_KEY = "points-tracker-v2";
+      const SCHOOL = {
+        name: "Science Academy of Chicago",
+        brand: { primary: "#1e40af", primaryLight: "#dbeafe", accent: "#059669", surface: "#ffffff", background: "#f8fafc", text: "#111827" },
+        logoDataUrl: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCADcAbkDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD3+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAENc74k8aaN4XQfbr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",
+      };
+
+      const uid = () => Math.random().toString(36).slice(2,10);
+      const todayKey = () => new Date().toISOString().slice(0,10);
+
+      const defaultData = {
+        users: [{ id: uid(), name: "Hasan" }, { id: uid(), name: "Student A" }],
+        currentUserId: null,
+        categories: [{ id: uid(), name: "Reading", unitLabel: "pages", pointsPerUnit: 5, dailyMaxUnits: 100, perEntryMaxUnits: 50 }],
+        entries: [],
+      };
+
+      const fieldStyle = {
+        marginTop: 6, width: "100%", padding: "10px 12px", borderRadius: 12, border: "1px solid #e5e7eb", outline: "none",
+      };
+
+      function UserSwitcher({ users, currentUserId, onChange }) {
+        return (
+          <select value={currentUserId || ""} onChange={(e)=>onChange(e.target.value)} style={{ padding: "8px 12px", borderRadius: 12, border: "1px solid #e5e7eb" }}>
+            {users.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
+          </select>
+        );
+      }
+
+      function App() {
+        const [data, setData] = React.useState(defaultData);
+        const [ready, setReady] = React.useState(false);
+
+        const [catName, setCatName] = React.useState("");
+        const [catUnit, setCatUnit] = React.useState("");
+        const [catPPU, setCatPPU] = React.useState(5);
+        const [catDailyMax, setCatDailyMax] = React.useState("");
+        const [catPerEntryMax, setCatPerEntryMax] = React.useState("");
+
+        const [entryCategoryId, setEntryCategoryId] = React.useState("");
+        const [entryAmount, setEntryAmount] = React.useState("");
+        const [entryNote, setEntryNote] = React.useState("");
+
+        const [newUserName, setNewUserName] = React.useState("");
+
+        React.useEffect(()=>{
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (parsed && Array.isArray(parsed.users) && Array.isArray(parsed.categories) && Array.isArray(parsed.entries)) {
+                setData(parsed);
+                setReady(true);
+                return;
+              }
+            }
+          } catch(_) {}
+          setReady(true);
+        }, []);
+
+        React.useEffect(()=>{
+          if (!ready) return;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }, [data, ready]);
+
+        React.useEffect(()=>{
+          if (!data.currentUserId && data.users.length) {
+            setData(d => ({ ...d, currentUserId: d.users[0].id }));
+          }
+        }, [data.currentUserId, data.users.length]);
+
+        const currentUser = React.useMemo(()=> data.users.find(u=>u.id===data.currentUserId) || null, [data.users, data.currentUserId]);
+        const categoryMap = React.useMemo(()=> Object.fromEntries(data.categories.map(c => [c.id, c])), [data.categories]);
+
+        const totalPointsByUser = React.useMemo(()=> {
+          const m = new Map();
+          for (const e of data.entries) m.set(e.userId, (m.get(e.userId)||0) + (Number(e.points)||0));
+          return m;
+        }, [data.entries]);
+
+        const leaderboard = React.useMemo(()=> ([...data.users].map(u=>({ user:u, points: totalPointsByUser.get(u.id)||0 })).sort((a,b)=>b.points-a.points)), [data.users, totalPointsByUser]);
+
+        const usedToday = (userId, categoryId) => {
+          const key = todayKey();
+          return data.entries.filter(e => e.userId===userId && e.categoryId===categoryId && e.createdAt.slice(0,10)===key)
+                             .reduce((s,e)=> s + (Number(e.amount)||0), 0);
+        };
+
+        const addCategory = (ev)=>{
+          ev.preventDefault();
+          const name = catName.trim(); if (!name) return;
+          const unit = (catUnit || "units").trim();
+          const ppu = Number(catPPU) || 1;
+          const daily = catDailyMax === "" ? null : Math.max(0, Number(catDailyMax));
+          const perEntry = catPerEntryMax === "" ? null : Math.max(0, Number(catPerEntryMax));
+          const newCat = { id: uid(), name, unitLabel: unit, pointsPerUnit: ppu, dailyMaxUnits: daily, perEntryMaxUnits: perEntry };
+          setData(d => ({ ...d, categories: [...d.categories, newCat] }));
+          setCatName(""); setCatUnit(""); setCatPPU(5); setCatDailyMax(""); setCatPerEntryMax("");
+        };
+
+        const addEntry = (ev)=>{
+          ev.preventDefault();
+          if (!currentUser) return;
+          const cid = entryCategoryId || (data.categories[0]?.id || "");
+          const amtRaw = Number(entryAmount);
+          if (!cid || !(amtRaw>0)) return;
+          const cat = categoryMap[cid]; if (!cat) return;
+
+          let amt = amtRaw;
+          if (cat.perEntryMaxUnits != null) amt = Math.min(amt, cat.perEntryMaxUnits);
+
+          let allowed = amt;
+          if (cat.dailyMaxUnits != null) {
+            const already = usedToday(currentUser.id, cid);
+            const remaining = Math.max(0, cat.dailyMaxUnits - already);
+            allowed = Math.min(allowed, remaining);
+          }
+
+          if (allowed <= 0) { alert("Daily limit reached for this category."); return; }
+          if (allowed < amtRaw) { alert(`Only ${allowed} ${cat.unitLabel} allowed today due to limits. We recorded ${allowed}.`); }
+
+          const points = allowed * (cat.pointsPerUnit || 0);
+          const newEntry = { id: uid(), userId: currentUser.id, categoryId: cid, amount: allowed, points, note: entryNote.trim(), createdAt: new Date().toISOString() };
+          setData(d => ({ ...d, entries: [newEntry, ...d.entries] }));
+          setEntryAmount(""); setEntryNote("");
+        };
+
+        const addUser = (ev)=>{
+          ev.preventDefault();
+          const name = newUserName.trim(); if (!name) return;
+          const user = { id: uid(), name };
+          setData(d => ({ ...d, users: [...d.users, user], currentUserId: user.id }));
+          setNewUserName("");
+        };
+
+        const B = SCHOOL.brand;
+
+        return (
+          <div style={{ background: B.background, color: B.text, minHeight: "100vh" }}>
+            <header style={{ position: "sticky", top: 0, zIndex: 10, background: "rgba(255,255,255,0.85)", backdropFilter: "blur(6px)", borderBottom: "1px solid #e5e7eb" }}>
+              <div style={{ maxWidth: 960, margin: "0 auto", padding: "12px 16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                  {SCHOOL.logoDataUrl && (<img src={SCHOOL.logoDataUrl} alt="Logo" style={{ height: 36 }} />)}
+                  <h1 style={{ fontSize: 20, fontWeight: 800 }}>Points Tracker</h1>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <UserSwitcher users={data.users} currentUserId={data.currentUserId} onChange={(id)=>setData(d=>({ ...d, currentUserId:id }))} />
+                  <button onClick={()=>{ if (confirm('Reset all data?')) setData(defaultData); }} style={{ padding: "8px 12px", borderRadius: 12, border: `1px solid ${B.primary}`, color: B.primary }}>Reset</button>
+                </div>
+              </div>
+            </header>
+
+            <main style={{ maxWidth: 960, margin: "0 auto", padding: 16 }}>
+              <section style={{ background: B.surface, borderRadius: 16, boxShadow: "0 1px 3px rgba(0,0,0,.06)", padding: 16 }}>
+                <h2 style={{ marginBottom: 8, fontWeight: 700 }}>Leaderboard</h2>
+                {leaderboard.length === 0 ? (<p>No users yet.</p>) : (
+                  <ol>
+                    {leaderboard.map((row, idx) => (
+                      <li key={row.user.id} style={{ display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: "1px solid #eef2f7" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                          <span style={{ width: 20, display: "inline-block", textAlign: "right", color: "#6b7280" }}>{idx + 1}.</span>
+                          <strong>{row.user.name}</strong>
+                        </div>
+                        <span style={{ fontWeight: 700, color: B.primary }}>{row.points} pts</span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </section>
+
+              <section style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 16, marginTop: 16 }}>
+                <div style={{ background: B.surface, borderRadius: 16, boxShadow: "0 1px 3px rgba(0,0,0,.06)", padding: 16 }}>
+                  <h3 style={{ fontWeight: 700, marginBottom: 12 }}>Add Entry</h3>
+                  {!currentUser ? (<p>Add a user first.</p>) : (
+                    <form onSubmit={addEntry}>
+                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                        <label>
+                          <div style={{ fontSize: 12, color: "#6b7280" }}>Category</div>
+                          <select value={entryCategoryId || data.categories[0]?.id || ""} onChange={(e)=>setEntryCategoryId(e.target.value)} style={fieldStyle}>
+                            {data.categories.map(c => (<option key={c.id} value={c.id}>{c.name}</option>))}
+                          </select>
+                        </label>
+                        <label>
+                          <div style={{ fontSize: 12, color: "#6b7280" }}>Amount</div>
+                          <input type="number" min={1} step={1} value={entryAmount} onChange={(e)=>setEntryAmount(e.target.value)} placeholder="e.g., 10" style={fieldStyle} required />
+                        </label>
+                        <label style={{ gridColumn: "1 / -1" }}>
+                          <div style={{ fontSize: 12, color: "#6b7280" }}>Note (optional)</div>
+                          <input type="text" value={entryNote} onChange={(e)=>setEntryNote(e.target.value)} placeholder="e.g., bedtime reading" style={fieldStyle} />
+                        </label>
+                      </div>
+
+                      {entryAmount && (()=>{
+                        const cid = entryCategoryId || data.categories[0]?.id; const cat = categoryMap[cid]; if (!cat) return null;
+                        const amt = Number(entryAmount)||0;
+                        const perEntry = cat.perEntryMaxUnits != null ? Math.min(amt, cat.perEntryMaxUnits) : amt;
+                        const remaining = cat.dailyMaxUnits != null ? Math.max(0, cat.dailyMaxUnits - usedToday(currentUser.id, cid)) : null;
+                        const allowedToday = remaining == null ? perEntry : Math.min(perEntry, remaining);
+                        const previewPts = allowedToday * (cat.pointsPerUnit||0);
+                        return (
+                          <div style={{ marginTop: 12, padding: 12, borderRadius: 12, background: B.primaryLight, color: B.primary }}>
+                            {amt} {cat.unitLabel} × {cat.pointsPerUnit} pts = <strong>{amt * (cat.pointsPerUnit || 0)} pts</strong>
+                            {allowedToday !== amt && (<div style={{ fontSize: 12, marginTop: 6 }}>Due to limits, <strong>{allowedToday}</strong> will be recorded today (<strong>{previewPts} pts</strong>).</div>)}
+                            {remaining != null && (<div style={{ fontSize: 12, marginTop: 6 }}>Remaining today for {cat.name}: <strong>{remaining}</strong> {cat.unitLabel}</div>)}
+                          </div>
+                        );
+                      })()}
+
+                      <button type="submit" style={{ marginTop: 12, padding: "10px 14px", borderRadius: 12, background: B.primary, color: "#fff", border: 0 }}>Add Points</button>
+                    </form>
+                  )}
+                </div>
+
+                <div style={{ display: "grid", gap: 16 }}>
+                  <div style={{ background: B.surface, borderRadius: 16, boxShadow: "0 1px 3px rgba(0,0,0,.06)", padding: 16 }}>
+                    <h3 style={{ fontWeight: 700, marginBottom: 12 }}>Add User</h3>
+                    <form onSubmit={addUser}>
+                      <input value={newUserName} onChange={(e)=>setNewUserName(e.target.value)} placeholder="e.g., Alex" style={fieldStyle} required />
+                      <button type="submit" style={{ marginTop: 8, padding: "8px 12px", borderRadius: 12, background: B.accent, color: "#fff", border: 0 }}>Create User</button>
+                    </form>
+                  </div>
+
+                  <div style={{ background: B.surface, borderRadius: 16, boxShadow: "0 1px 3px rgba(0,0,0,.06)", padding: 16 }}>
+                    <h3 style={{ fontWeight: 700, marginBottom: 12 }}>Add Category</h3>
+                    <form onSubmit={addCategory}>
+                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                        <label>
+                          <div style={{ fontSize: 12, color: "#6b7280" }}>Name</div>
+                          <input value={catName} onChange={(e)=>setCatName(e.target.value)} placeholder="e.g., Reading" style={fieldStyle} required />
+                        </label>
+                        <label>
+                          <div style={{ fontSize: 12, color: "#6b7280" }}>Unit label</div>
+                          <input value={catUnit} onChange={(e)=>setCatUnit(e.target.value)} placeholder="e.g., pages, minutes" style={fieldStyle} />
+                        </label>
+                        <label>
+                          <div style={{ fontSize: 12, color: "#6b7280" }}>Points per unit</div>
+                          <input type="number" min={1} step={1} value={catPPU} onChange={(e)=>setCatPPU(Number(e.target.value))} placeholder="e.g., 5" style={fieldStyle} required />
+                        </label>
+                        <label>
+                          <div style={{ fontSize: 12, color: "#6b7280" }}>Daily max (optional)</div>
+                          <input type="number" min={0} step={1} value={catDailyMax} onChange={(e)=>setCatDailyMax(e.target.value)} placeholder="e.g., 100" style={fieldStyle} />
+                        </label>
+                        <label style={{ gridColumn: "1 / -1" }}>
+                          <div style={{ fontSize: 12, color: "#6b7280" }}>Per-entry max (optional)</div>
+                          <input type="number" min={0} step={1} value={catPerEntryMax} onChange={(e)=>setCatPerEntryMax(e.target.value)} placeholder="e.g., 50" style={fieldStyle} />
+                        </label>
+                      </div>
+                      <button type="submit" style={{ marginTop: 8, padding: "8px 12px", borderRadius: 12, background: B.accent, color: "#fff", border: 0 }}>Add Category</button>
+                    </form>
+                  </div>
+                </div>
+              </section>
+
+              <section style={{ display: "grid", gridTemplateColumns: "1fr", gap: 16, marginTop: 16 }}>
+                <div style={{ background: B.surface, borderRadius: 16, boxShadow: "0 1px 3px rgba(0,0,0,.06)", padding: 16 }}>
+                  <h3 style={{ fontWeight: 700, marginBottom: 12 }}>Categories</h3>
+                  {data.categories.length === 0 ? (<p>No categories yet.</p>) : (
+                    <ul style={{ display: "grid", gap: 8 }}>
+                      {data.categories.map(c => (
+                        <li key={c.id} style={{ display: "flex", justifyContent: "space-between", padding: 12, border: "1px solid #e5e7eb", borderRadius: 12 }}>
+                          <div>
+                            <div style={{ fontWeight: 600 }}>{c.name}</div>
+                            <div style={{ fontSize: 12, color: "#6b7280" }}>1 {c.unitLabel} = {c.pointsPerUnit} pts</div>
+                          </div>
+                          <div style={{ textAlign: "right", fontSize: 12, color: "#6b7280" }}>
+                            {c.dailyMaxUnits != null && <div>Daily max: <strong>{c.dailyMaxUnits}</strong></div>}
+                            {c.perEntryMaxUnits != null && <div>Per-entry max: <strong>{c.perEntryMaxUnits}</strong></div>}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                <div style={{ background: B.surface, borderRadius: 16, boxShadow: "0 1px 3px rgba(0,0,0,.06)", padding: 16 }}>
+                  <h3 style={{ fontWeight: 700, marginBottom: 12 }}>History</h3>
+                  {data.entries.length === 0 ? (
+                    <p>No entries yet. Add your first one above! 🎉</p>
+                  ) : (
+                    <div style={{ overflowX: "auto" }}>
+                      <table style={{ width: "100%", fontSize: 14 }}>
+                        <thead>
+                          <tr style={{ textAlign: "left", color: "#6b7280", borderBottom: "1px solid #e5e7eb" }}>
+                            <th style={{ padding: "8px 12px" }}>Date</th>
+                            <th style={{ padding: "8px 12px" }}>User</th>
+                            <th style={{ padding: "8px 12px" }}>Category</th>
+                            <th style={{ padding: "8px 12px" }}>Amount</th>
+                            <th style={{ padding: "8px 12px" }}>Points</th>
+                            <th style={{ padding: "8px 12px" }}>Note</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {data.entries.map(e => (
+                            <tr key={e.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
+                              <td style={{ padding: "8px 12px", whiteSpace: "nowrap" }}>{new Date(e.createdAt).toLocaleString()}</td>
+                              <td style={{ padding: "8px 12px" }}>{data.users.find(u => u.id === e.userId)?.name || "—"}</td>
+                              <td style={{ padding: "8px 12px" }}>{categoryMap[e.categoryId]?.name || "—"}</td>
+                              <td style={{ padding: "8px 12px" }}>{e.amount} {categoryMap[e.categoryId]?.unitLabel || "units"}</td>
+                              <td style={{ padding: "8px 12px", fontWeight: 700, color: B.primary }}>{e.points}</td>
+                              <td style={{ padding: "8px 12px" }}>{e.note}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              </section>
+            </main>
+
+            <footer style={{ padding: 24, textAlign: "center", fontSize: 12, color: "#6b7280" }}>
+              Built for quick habit tracking with points • Data is stored locally in your browser
+            </footer>
+          </div>
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<App />);
+    </script>
+  </body>
+</html>
